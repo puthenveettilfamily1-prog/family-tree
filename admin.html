@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<title>Admin Dashboard</title>
+<style>
+body{
+font-family:Arial;
+padding:20px;
+}
+</style>
+</head>
+<body>
+
+<h1>Admin Dashboard</h1>
+
+<p>Logged in successfully.</p>
+
+<button onclick="logout()">
+Logout
+</button>
+
+<script type="module">
+
+import { auth } from './firebase-config.js';
+
+import {
+signOut
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+
+window.logout = async function(){
+
+await signOut(auth);
+
+window.location.href="login.html";
+
+}
+
+</script>
+
+</body>
+</html>
