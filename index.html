@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Puthenveettil House - Family Tree</title>
 
 <style>
@@ -16,14 +17,28 @@ header{
     display:flex;
     justify-content:space-between;
     align-items:center;
+    gap:10px;
     padding:15px 20px;
     color:white;
+    flex-wrap:wrap;
+}
+
+header h2{
+    margin:0;
+    font-size:clamp(16px,4vw,24px);
+}
+
+.toolbar{
+    display:flex;
+    align-items:center;
+    gap:10px;
     flex-wrap:wrap;
 }
 
 .search-container{
     display:flex;
     gap:5px;
+    align-items:center;
 }
 
 .whatsapp-btn{
@@ -58,6 +73,8 @@ input{
     padding:6px;
     border-radius:5px;
     border:none;
+    min-width:0;
+    max-width:180px;
 }
 
 button{
@@ -71,6 +88,16 @@ button{
 
 button:hover{ background:#163172; }
 
+:focus-visible{
+    outline:3px solid #ffe66d;
+    outline-offset:2px;
+}
+
+#searchStatus{
+    font-size:12px;
+    min-width:70px;
+}
+
 .tree-wrapper{
     width:100vw;
     height:85vh;
@@ -80,23 +107,21 @@ button:hover{ background:#163172; }
 
 .tree{
     transform-origin:0 0;
-    transition: transform 0.1s ease;
     padding:20px;
+    width:max-content;
 }
 
+/* Children lists: display toggle instead of max-height, so deep
+   branches are never clipped. */
 .tree ul{
     list-style:none;
     padding-left:30px;
     position:relative;
-    max-height:0;
-    overflow:hidden;
-    opacity:0;
-    transition:max-height 0.4s ease, opacity 0.3s ease;
+    display:none;
 }
 
 .tree ul.open{
-    max-height:5000px;
-    opacity:1;
+    display:block;
 }
 
 .tree li{
@@ -138,13 +163,19 @@ button:hover{ background:#163172; }
     border-radius:6px;
     box-shadow:0 3px 6px rgba(0,0,0,0.2);
     cursor:pointer;
-    transition:0.3s;
+    transition:transform 0.3s;
     color:white;
-    min-width:320px;
+    min-width:min(320px,90vw);
+    width:max-content;
+    max-width:90vw;
 }
 
 .member:hover{
-    transform:scale(1.05);
+    transform:scale(1.03);
+}
+
+.member.leaf{
+    cursor:default;
 }
 
 .photo{
@@ -155,6 +186,7 @@ button:hover{ background:#163172; }
     border:2px solid white;
     object-fit:cover;
     cursor:pointer;
+    flex-shrink:0;
 }
 
 .details{
@@ -186,33 +218,39 @@ button:hover{ background:#163172; }
     to{box-shadow:0 0 20px 8px orange;}
 }
 
-/* 🎉 CELEBRATION BANNER */
+/* CELEBRATION BANNER */
 
 .celebration-banner{
-position:fixed;
-top:0;
-left:0;
-width:100%;
-background:linear-gradient(90deg,#ff512f,#dd2476,#ff512f);
-color:white;
-font-weight:bold;
-font-size:18px;
-padding:10px 0;
-z-index:9999;
-overflow:hidden;
-white-space:nowrap;
-box-shadow:0 4px 10px rgba(0,0,0,0.3);
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    background:linear-gradient(90deg,#ff512f,#dd2476,#ff512f);
+    color:white;
+    font-weight:bold;
+    font-size:18px;
+    padding:10px 0;
+    z-index:9999;
+    overflow:hidden;
+    white-space:nowrap;
+    box-shadow:0 4px 10px rgba(0,0,0,0.3);
 }
 
 .banner-text{
-display:inline-block;
-padding-left:100%;
-animation:scrollBanner 18s linear infinite;
+    display:inline-block;
+    padding-left:100%;
+    animation:scrollBanner 18s linear infinite;
 }
 
 @keyframes scrollBanner{
-0%{transform:translateX(0);}
-100%{transform:translateX(-100%);}
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-100%);}
+}
+
+@media (prefers-reduced-motion: reduce){
+    .banner-text{ animation:none; padding-left:20px; }
+    .highlight{ animation:none; }
+    .member:hover{ transform:none; }
 }
 </style>
 </head>
@@ -220,18 +258,24 @@ animation:scrollBanner 18s linear infinite;
 <body>
 
 <header>
-    <h2 style="margin:0;">Puthenveettil Family | പുത്തൻവീട്ടിൽ കുടുംബം</h2>
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+    <h2>Puthenveettil Family | പുത്തൻവീട്ടിൽ കുടുംബം</h2>
+    <div class="toolbar">
         <a class="whatsapp-btn" href="https://wa.me/919497660280" target="_blank" rel="noopener noreferrer">
-            <svg viewBox="0 0 32 32" fill="white" xmlns="http://www.w3.org/2000/svg">
+            <svg viewBox="0 0 32 32" fill="white" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M16.003 2.667C8.636 2.667 2.667 8.636 2.667 16c0 2.363.627 4.637 1.815 6.628L2.667 29.333l6.896-1.787A13.267 13.267 0 0 0 16.003 29.333C23.367 29.333 29.333 23.365 29.333 16S23.367 2.667 16.003 2.667zm0 2.4c6.038 0 10.933 4.896 10.933 10.933S22.041 26.933 16.003 26.933a10.9 10.9 0 0 1-5.568-1.527l-.399-.237-4.094 1.06 1.09-3.985-.26-.41A10.9 10.9 0 0 1 5.07 16c0-6.037 4.896-10.933 10.933-10.933zm-3.26 5.6c-.22 0-.578.082-.881.41-.303.328-1.156 1.13-1.156 2.756s1.183 3.197 1.348 3.418c.165.22 2.315 3.74 5.7 5.094 2.802 1.106 3.386.887 3.997.832.611-.055 1.97-.806 2.248-1.584.277-.778.277-1.445.193-1.584-.082-.138-.303-.22-.633-.385-.33-.165-1.97-.972-2.274-1.083-.303-.11-.524-.165-.745.165-.22.33-.854 1.083-1.047 1.304-.193.22-.386.247-.716.082-.33-.165-1.393-.514-2.655-1.638-.981-.875-1.643-1.956-1.836-2.286-.193-.33-.021-.508.145-.673.15-.149.33-.385.495-.578.165-.193.22-.33.33-.55.11-.22.055-.413-.027-.578-.083-.165-.746-1.793-1.02-2.454-.269-.645-.543-.557-.745-.567l-.634-.011z"/>
             </svg>
             Contribute Data
         </a>
         <div class="search-container">
-            <input type="text" id="searchBox" placeholder="Search anything...">
-            <button onclick="searchPerson()">Search</button>
+            <input type="text" id="searchBox" placeholder="Search a name..." aria-label="Search family members">
+            <button id="searchBtn">Search</button>
+            <span id="searchStatus" role="status"></span>
         </div>
+        <button id="expandAll">Expand all</button>
+        <button id="collapseAll">Collapse all</button>
+        <button id="zoomOut" aria-label="Zoom out">&minus;</button>
+        <button id="zoomIn" aria-label="Zoom in">+</button>
+        <button id="zoomReset">Reset view</button>
     </div>
 </header>
 
@@ -243,13 +287,13 @@ animation:scrollBanner 18s linear infinite;
 
 <script>
 
-/* PHOTO STORAGE */
+/* ---------- PHOTO STORAGE ---------- */
 
 function getPhotoKey(name){
-return "family_photo_"+name;
+    return "family_photo_" + name.toUpperCase();
 }
 
-/* DATA */
+/* ---------- DATA ---------- */
 
 const dobData={
 "JOMAL":"26th August 1995",
@@ -297,10 +341,12 @@ const weddingData={
 "ANJANA & PRINCE":"07th February 2022",
 "TOMI & LUSAMMA":"29th June 1992",
 "JOJI & BINDHU":"17th June 2002",
-"NYJIL & MERLIN":"26th December 2013",
-"JOMAL & ABIYA":"11th July 2026",
+"NYJIL & MERLIN":"26th December 2013"
 };
 
+/* House name of the spouse who married into the family.
+   Only that person has an entry here, so the card can show the
+   right house regardless of which side of the "&" they appear on. */
 const familyNameData={
 "JOLLY":"Poonkudiyil | പൂങ്കുടിയിൽ",
 "ABIYA":"Muriyamvelil | മുരിയംവേലിൽ",
@@ -316,346 +362,420 @@ const familyNameData={
 "PRINCE":"Thondattuparambil | തൊണ്ടാട്ടുപറമ്പിൽ",
 "EBY":"Erathara | എറത്തറ",
 "SHALU":"Ayathamattathil | ആയത്തമറ്റത്തിൽ",
-"THANKACHAN":"Tharakkunnel | തറക്കുന്നേൽ",
+"THANKACHAN":"Tharakkunnel | തറക്കുന്നേൽ"
 };
 
-/* 🎉 CELEBRATION CHECK */
+const MONTHS=["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE",
+"JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+
+/* Turns "08th February 1958" into {day:8, month:1} (0-based month).
+   Compares month by index, so it works on devices set to any language. */
+function parseDayMonth(text){
+    if(!text) return null;
+    const parts=text.trim().split(/\s+/);
+    if(parts.length<2) return null;
+    const day=parseInt(parts[0],10);
+    const month=MONTHS.indexOf(parts[1].toUpperCase());
+    if(isNaN(day) || month===-1) return null;
+    return {day:day, month:month};
+}
+
+/* ---------- CELEBRATION CHECK ---------- */
 
 function checkCelebrations(){
 
-let today=new Date();
-let day=today.getDate();
-let month=today.toLocaleString('default',{month:'long'});
+    const today=new Date();
+    const day=today.getDate();
+    const month=today.getMonth();
+    const messages=[];
 
-let messages=[];
+    for(const person in dobData){
+        const d=parseDayMonth(dobData[person]);
+        if(d && d.day===day && d.month===month){
+            messages.push("🎂 Happy Birthday "+person+" 🎉");
+        }
+    }
 
-/* birthdays */
+    for(const couple in weddingData){
+        const d=parseDayMonth(weddingData[couple]);
+        if(d && d.day===day && d.month===month){
+            messages.push("💍 Happy Wedding Anniversary "+couple+" 💖");
+        }
+    }
 
-for(let person in dobData){
+    if(messages.length===0) return;
 
-let dob=dobData[person];
-if(!dob) continue;
+    const banner=document.createElement("div");
+    banner.className="celebration-banner";
 
-let parts = dob.split(" ");
-let dobDay = parseInt(parts[0]);
-let dobMonth = parts[1];
+    const text=document.createElement("div");
+    text.className="banner-text";
+    text.textContent=messages.join(" ⭐ ");
 
-if(dobDay === day && dobMonth.toUpperCase() === month.toUpperCase()){
-messages.push("🎂 Happy Birthday "+person+" 🎉");
-}
-}
-
-/* anniversaries */
-
-for(let couple in weddingData){
-
-let wed=weddingData[couple];
-if(!wed) continue;
-
-let parts = wed.split(" ");
-let wedDay = parseInt(parts[0]);
-let wedMonth = parts[1];
-
-if(wedDay === day && wedMonth.toUpperCase() === month.toUpperCase()){
-messages.push("💍 Happy Wedding Anniversary "+couple+" 💖");
-}
+    banner.appendChild(text);
+    document.body.appendChild(banner);
+    document.body.style.marginTop="55px";
 }
 
-if(messages.length>0){
-
-let banner=document.createElement("div");
-banner.className="celebration-banner";
-
-let text=document.createElement("div");
-text.className="banner-text";
-
-text.innerText=messages.join(" ⭐ ");
-
-banner.appendChild(text);
-document.body.appendChild(banner);
-
-document.body.style.marginTop="55px";
-}
-}
-
-/* FULL FAMILY */
+/* ---------- FULL FAMILY ---------- */
 
 const familyData={
 name:"Chachan & Ammachi",
 children:[
-{name:"KUTTYAMMA & JOSE",children:[
-{name:"JOJI & BINDHU",children:[{name:"SHONE"},{name:"ANJELINA"}]},
-{name:"JIJU & SIJI",children:[{name:"ALPHONSA"},{name:"JOHAN"},{name:"TESSA"}]}
-]},
-{name:"ROSAMMA & KURIAN",children:[
-{name:"ASHA & JOJI",children:[{name:"AJITH"},{name:"EVANA"}]},
-{name:"AJESH & MANJU",children:[{name:"ANJELA"},{name:"AMIT"},{name:"ANRIYA"},{name:"ADON"}]},
-{name:"ANOOP"}
-]},
-{name:"GEORGE & HONEY",children:[
-{name:"NYJIL & MERLIN",children:[{name:"NOVLIN"},{name:"HANNAH"}]},
-{name:"NITHIL & NIMMY",children:[{name:"NORVIN"},{name:"NOVAN"}]},
-{name:"NOEL"}
-]},
-{name:"LEELAMMA & BABY",children:[
-{name:"JINTO & SHERLY",children:[{name:"MARYA"},{name:"EVENA"},{name:"JACOB"}]},
-{name:"JISHA & ALEX",children:[{name:"ELSA"},{name:"JEROME"}]}
-]},
-{name:"JOSE & SOPHY",children:[
-{name:"MINNU & JIBIN"},
-{name:"DONA & BESTIAN",children:[{name:"EDAN"},{name:"ERICK"}]},
-{name:"IWIN & SHALU"}
-]},
-{name:"VALSAMMA & THANKACHAN",children:[
-{name:"ARUN & SNEHA",children:[{name:"ESTHER"}]},
-{name:"KIRAN & JOSTIN",children:[{name:"NORAH"},{name:"SARAH"}]},
-{name:"VARUN"}
-]},
-{name:"TOMI & LUSAMMA",children:[
-{name:"ATHIRA & EBY",children:[{name:"AGNES"}]},
-{name:"ANJANA & PRINCE",children:[{name:"GABRIEL"}]},
-{name:"AKHIL"}
-]},
-{name:"SUNNY & JOLLY",children:[
-{name:"JOMAL & ABIYA"},
-{name:"JOMET"}]}
-{name:"SAJI & SINI",children:[{name:"JOEL"},{name:"JAKE"},{name:"JADE"},{name:"JOHANNA"}]},
-{name:"SABU & BLAICY",children:[{name:"DON"},{name:"KARREN"},{name:"JOHAN"}]}
+    {name:"KUTTYAMMA & JOSE",children:[
+        {name:"JOJI & BINDHU",children:[{name:"SHONE"},{name:"ANJELINA"}]},
+        {name:"JIJU & SIJI",children:[{name:"ALPHONSA"},{name:"JOHAN"},{name:"TESSA"}]}
+    ]},
+    {name:"ROSAMMA & KURIAN",children:[
+        {name:"ASHA & JOJI",children:[{name:"AJITH"},{name:"EVANA"}]},
+        {name:"AJESH & MANJU",children:[{name:"ANJELA"},{name:"AMIT"},{name:"ANRIYA"},{name:"ADON"}]},
+        {name:"ANOOP"}
+    ]},
+    {name:"GEORGE & HONEY",children:[
+        {name:"NYJIL & MERLIN",children:[{name:"NOVLIN"},{name:"HANNAH"}]},
+        {name:"NITHIL & NIMMY",children:[{name:"NORVIN"},{name:"NOVAN"}]},
+        {name:"NOEL & ELISABETH"}
+    ]},
+    {name:"LEELAMMA & BABY",children:[
+        {name:"JINTO & SHERLY",children:[{name:"MARYA"},{name:"EVENA"},{name:"JACOB"}]},
+        {name:"JISHA & ALEX",children:[{name:"ELSA"},{name:"JEROME"}]}
+    ]},
+    {name:"JOSE & SOPHY",children:[
+        {name:"MINNU & JIBIN"},
+        {name:"DONA & BESTIAN",children:[{name:"EDAN"},{name:"ERICK"}]},
+        {name:"IWIN & SHALU"}
+    ]},
+    {name:"VALSAMMA & THANKACHAN",children:[
+        {name:"ARUN & SNEHA",children:[{name:"ESTHER"}]},
+        {name:"KIRAN & JOSTIN",children:[{name:"NORAH"},{name:"SARAH"}]},
+        {name:"VARUN"}
+    ]},
+    {name:"TOMI & LUSAMMA",children:[
+        {name:"ATHIRA & EBY",children:[{name:"AGNES"}]},
+        {name:"ANJANA & PRINCE",children:[{name:"GABRIEL"}]},
+        {name:"AKHIL"}
+    ]},
+    {name:"SUNNY & JOLLY",children:[
+        {name:"JOMAL & ABIYA"},
+        {name:"JOMET"}
+    ]},
+    {name:"SAJI & SINI",children:[{name:"JOEL"},{name:"JAKE"},{name:"JADE"},{name:"JOHANNA"}]},
+    {name:"SABU & BLAICY",children:[{name:"DON"},{name:"KARREN"},{name:"JOHAN"}]}
 ]
 };
 
-/* BUILD TREE — unchanged */
+/* ---------- PHOTOS ---------- */
 
-function buildTree(node,parent,generation){
-
-let li=document.createElement("li");
-let div=document.createElement("div");div.dataset.name = node.name.toUpperCase();
-div.className="member gen-"+generation;
-
-let photo=document.createElement("img");
-photo.className="photo";
-
-/* DEFAULT CLOUD PHOTO FOR JOMAL */
-
-let defaultPhotos={
+const defaultPhotos={
 "JOMAL":"https://www.dropbox.com/scl/fi/6lhxeuazi96ywzp6wt3db/IMG_20251114_210808.jpg?rlkey=2k60l9lpdp2epkiihf68deab8&raw=1"
 };
 
-let savedPhoto=localStorage.getItem(getPhotoKey(node.name));
-
-if(savedPhoto){
-photo.src=savedPhoto;
-}else if(defaultPhotos[node.name.toUpperCase()]){
-photo.src=defaultPhotos[node.name.toUpperCase()];
+/* Shrinks the picture to 320px before storing it. Full-size phone
+   photos fill the browser's storage after two or three uploads. */
+function shrinkImage(file, done, fail){
+    const reader=new FileReader();
+    reader.onerror=fail;
+    reader.onload=function(){
+        const img=new Image();
+        img.onerror=fail;
+        img.onload=function(){
+            const max=320;
+            const ratio=Math.min(1, max/Math.max(img.width,img.height));
+            const canvas=document.createElement("canvas");
+            canvas.width=Math.round(img.width*ratio);
+            canvas.height=Math.round(img.height*ratio);
+            canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+            done(canvas.toDataURL("image/jpeg",0.8));
+        };
+        img.src=reader.result;
+    };
+    reader.readAsDataURL(file);
 }
 
-photo.onclick=function(e){
-e.stopPropagation();
+function attachPhotoPicker(photo,node){
+    photo.onclick=function(e){
+        e.stopPropagation();
 
-let input=document.createElement("input");
-input.type="file";
-input.accept="image/*";
+        const input=document.createElement("input");
+        input.type="file";
+        input.accept="image/*";
 
-input.onchange=function(){
+        input.onchange=function(){
+            const file=input.files[0];
+            if(!file) return;
 
-let file=input.files[0];
-let reader=new FileReader();
+            shrinkImage(file,function(dataUrl){
+                photo.src=dataUrl;
+                try{
+                    localStorage.setItem(getPhotoKey(node.name),dataUrl);
+                }catch(err){
+                    alert("This browser's storage is full. The picture is showing now but won't be here next time. Remove a few older pictures and try again.");
+                }
+            },function(){
+                alert("That file couldn't be read as a picture. Try a JPG or PNG.");
+            });
+        };
 
-reader.onload=function(){
-photo.src=reader.result;
-localStorage.setItem(getPhotoKey(node.name),reader.result);
-};
-
-reader.readAsDataURL(file);
-};
-
-input.click();
-};
-
-let details=document.createElement("div");
-details.className="details";
-
-let name=document.createElement("div");
-name.className="name";
-name.innerText=node.name;
-
-let upper=node.name.toUpperCase();
-
-if(upper.includes("&")){
-
-let secondName=upper.split("&")[1].trim();
-
-let familyLine=document.createElement("div");
-familyLine.innerText= secondName+" - House Name : "+(familyNameData[secondName] || "");
-
-let dobLine=document.createElement("div");
-
-let people=upper.split("&");
-
-let dobText=people.map(p=>{
-let person=p.trim();
-return dobData[person] ? person+": "+dobData[person] : person+": ";
-}).join(" | ");
-
-dobLine.innerText="DOB: "+dobText;
-
-let weddingLine=document.createElement("div");
-weddingLine.innerText="Wedding : "+(weddingData[upper] || "");
-
-details.appendChild(name);
-details.appendChild(familyLine);
-details.appendChild(dobLine);
-details.appendChild(weddingLine);
-
-}else{
-
-let dob=document.createElement("div");
-dob.innerText="DOB: "+(dobData[upper] || "");
-
-details.appendChild(name);
-details.appendChild(dob);
+        input.click();
+    };
 }
 
-div.appendChild(photo);
-div.appendChild(details);
-li.appendChild(div);
+/* ---------- BUILD TREE ---------- */
 
-if(node.children && node.children.length>0){
+function buildTree(node,parent,generation){
 
-let ul=document.createElement("ul");
+    const li=document.createElement("li");
+    const div=document.createElement("div");
+    const upper=node.name.toUpperCase();
 
-div.onclick=function(){
-ul.classList.toggle("open");
-};
+    div.dataset.name=upper;
+    div.className="member gen-"+generation;
 
-node.children.forEach(child=>{
-buildTree(child,ul,generation+1);
-});
+    const photo=document.createElement("img");
+    photo.className="photo";
+    photo.alt="";
+    photo.title="Click to change this picture";
 
-li.appendChild(ul);
+    const savedPhoto=localStorage.getItem(getPhotoKey(node.name));
+    if(savedPhoto){
+        photo.src=savedPhoto;
+    }else if(defaultPhotos[upper]){
+        photo.src=defaultPhotos[upper];
+    }
+
+    attachPhotoPicker(photo,node);
+
+    const details=document.createElement("div");
+    details.className="details";
+
+    const name=document.createElement("div");
+    name.className="name";
+    name.textContent=node.name;
+    details.appendChild(name);
+
+    /* Only add a line when there is something to put on it. */
+    function addLine(label,value){
+        if(!value) return;
+        const line=document.createElement("div");
+        line.textContent=label+": "+value;
+        details.appendChild(line);
+    }
+
+    if(upper.includes("&")){
+
+        const people=upper.split("&").map(p=>p.trim());
+
+        people.forEach(person=>{
+            addLine(person+" - House Name", familyNameData[person]);
+        });
+
+        const dobText=people
+            .filter(person=>dobData[person])
+            .map(person=>person+": "+dobData[person])
+            .join(" | ");
+
+        addLine("DOB", dobText);
+        addLine("Wedding", weddingData[upper]);
+
+    }else{
+        addLine("DOB", dobData[upper]);
+    }
+
+    div.appendChild(photo);
+    div.appendChild(details);
+    li.appendChild(div);
+
+    if(node.children && node.children.length>0){
+
+        const ul=document.createElement("ul");
+
+        div.onclick=function(){
+            if(dragMoved) return;   /* a pan should not toggle the branch */
+            ul.classList.toggle("open");
+        };
+
+        node.children.forEach(child=>{
+            buildTree(child,ul,generation+1);
+        });
+
+        li.appendChild(ul);
+    }else{
+        div.classList.add("leaf");
+    }
+
+    parent.appendChild(li);
 }
 
-parent.appendChild(li);
-}
-
-/* RUN */
+/* ---------- RUN ---------- */
 
 checkCelebrations();
 buildTree(familyData,document.getElementById("treeRoot"),0);
 
-/* LIVE SEARCH */
+/* ---------- EXPAND / COLLAPSE ---------- */
 
-document.getElementById("searchBox").addEventListener("input", searchPerson);
-
-function searchPerson(){
-
-let keyword = document
-.getElementById("searchBox")
-.value.trim()
-.toUpperCase();
-
-/* REMOVE OLD HIGHLIGHTS */
-
-document.querySelectorAll(".member")
-.forEach(m=>m.classList.remove("highlight"));
-
-/* COLLAPSE ENTIRE TREE */
-
-document.querySelectorAll(".tree ul")
-.forEach(ul=>{
-if(ul.id !== "treeRoot"){
-ul.classList.remove("open");
+function setAllBranches(open){
+    document.querySelectorAll(".tree ul").forEach(ul=>{
+        if(ul.id==="treeRoot") return;
+        ul.classList.toggle("open",open);
+    });
 }
+
+document.getElementById("expandAll").onclick=()=>setAllBranches(true);
+document.getElementById("collapseAll").onclick=()=>{
+    setAllBranches(false);
+    clearSearch();
+};
+
+/* ---------- SEARCH ---------- */
+
+const searchBox=document.getElementById("searchBox");
+const searchStatus=document.getElementById("searchStatus");
+
+let matches=[];
+let matchIndex=0;
+let lastKeyword="";
+
+function clearSearch(){
+    document.querySelectorAll(".member.highlight")
+        .forEach(m=>m.classList.remove("highlight"));
+    matches=[];
+    matchIndex=0;
+    lastKeyword="";
+    searchStatus.textContent="";
+}
+
+function revealPath(div){
+    let li=div.closest("li");
+    while(li){
+        const ul=li.parentElement;
+        if(!ul) break;
+        ul.classList.add("open");
+        li=ul.closest("li");
+    }
+}
+
+function showMatch(){
+    document.querySelectorAll(".member.highlight")
+        .forEach(m=>m.classList.remove("highlight"));
+
+    const div=matches[matchIndex];
+    revealPath(div);
+    div.classList.add("highlight");
+    div.scrollIntoView({behavior:"smooth",block:"center"});
+
+    searchStatus.textContent = matches.length>1
+        ? (matchIndex+1)+" of "+matches.length+" — press Search for next"
+        : "1 match";
+}
+
+/* advance = true when the user presses Search or Enter */
+function runSearch(advance){
+
+    const keyword=searchBox.value.trim().toUpperCase();
+
+    if(!keyword){
+        clearSearch();
+        return;
+    }
+
+    if(keyword===lastKeyword && matches.length>0){
+        if(advance) matchIndex=(matchIndex+1)%matches.length;
+        showMatch();
+        return;
+    }
+
+    lastKeyword=keyword;
+    matchIndex=0;
+
+    matches=Array.from(document.querySelectorAll(".member"))
+        .filter(div=>(div.dataset.name||"").includes(keyword));
+
+    if(matches.length===0){
+        document.querySelectorAll(".member.highlight")
+            .forEach(m=>m.classList.remove("highlight"));
+        searchStatus.textContent="No match for \""+searchBox.value.trim()+"\"";
+        return;
+    }
+
+    setAllBranches(false);
+    showMatch();
+}
+
+searchBox.addEventListener("input",()=>runSearch(false));
+searchBox.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){
+        e.preventDefault();
+        runSearch(true);
+    }
 });
+document.getElementById("searchBtn").onclick=()=>runSearch(true);
 
-if(!keyword) return;
+/* ---------- ZOOM AND PAN ---------- */
 
-/* FIND EXACT MATCH */
+const tree=document.getElementById("tree");
+const wrapper=document.getElementById("treeWrapper");
 
-let match = null;
+let scale=1, posX=0, posY=0;
 
-document.querySelectorAll(".member")
-.forEach(div=>{
-
-let name = div.dataset.name || "";
-
-if(name.includes(keyword) && !match){
-match = div;
+function updateTransform(){
+    tree.style.transform="translate("+posX+"px,"+posY+"px) scale("+scale+")";
 }
 
-});
-
-if(!match){
-alert("No family member found");
-return;
+function setScale(next){
+    scale=Math.min(2.5,Math.max(0.4,next));
+    updateTransform();
 }
 
-/* OPEN ONLY ITS PARENT CHAIN */
+document.getElementById("zoomIn").onclick=()=>setScale(scale+0.1);
+document.getElementById("zoomOut").onclick=()=>setScale(scale-0.1);
+document.getElementById("zoomReset").onclick=()=>{
+    scale=1; posX=0; posY=0;
+    updateTransform();
+};
 
-let current = match;
+/* Ctrl + wheel zooms; a plain wheel keeps scrolling the page. */
+wrapper.addEventListener("wheel",e=>{
+    if(!e.ctrlKey) return;
+    e.preventDefault();
+    setScale(scale + (e.deltaY>0 ? -0.1 : 0.1));
+},{passive:false});
 
-while(current){
-
-let li = current.closest("li");
-if(!li) break;
-
-let parentUL = li.parentElement;
-
-if(parentUL){
-parentUL.classList.add("open");
-}
-
-let parentLI = parentUL.closest("li");
-
-current = parentLI
-? parentLI.querySelector(".member")
-: null;
-}
-
-/* HIGHLIGHT */
-
-match.classList.add("highlight");
-
-/* SCROLL INTO VIEW */
-
-match.scrollIntoView({
-behavior:"smooth",
-block:"center"
-});
-
-}
-
-/* ZOOM */
-
-let scale=1,posX=0,posY=0;
-let tree=document.getElementById("tree");
-let wrapper=document.getElementById("treeWrapper");
-
-
-let isDragging=false,startX,startY;
+let pointerDown=false, dragMoved=false;
+let startX=0, startY=0, downX=0, downY=0;
 
 wrapper.addEventListener("mousedown",e=>{
-isDragging=true;
-startX=e.clientX-posX;
-startY=e.clientY-posY;
-wrapper.style.cursor="grabbing";
-});
-
-wrapper.addEventListener("mouseup",()=>{
-isDragging=false;
-wrapper.style.cursor="grab";
+    if(e.button!==0) return;
+    pointerDown=true;
+    dragMoved=false;
+    downX=e.clientX;
+    downY=e.clientY;
+    startX=e.clientX-posX;
+    startY=e.clientY-posY;
 });
 
 wrapper.addEventListener("mousemove",e=>{
-if(!isDragging) return;
-posX=e.clientX-startX;
-posY=e.clientY-startY;
-updateTransform();
+    if(!pointerDown) return;
+
+    /* Move 6px before this counts as a pan, so clicking a card still works. */
+    if(!dragMoved){
+        if(Math.abs(e.clientX-downX)+Math.abs(e.clientY-downY)<6) return;
+        dragMoved=true;
+        wrapper.style.cursor="grabbing";
+    }
+
+    e.preventDefault();
+    posX=e.clientX-startX;
+    posY=e.clientY-startY;
+    updateTransform();
 });
 
-function updateTransform(){
-tree.style.transform=`translate(${posX}px,${posY}px) scale(${scale})`;
+function endDrag(){
+    pointerDown=false;
+    wrapper.style.cursor="grab";
 }
+
+wrapper.addEventListener("mouseup",endDrag);
+wrapper.addEventListener("mouseleave",endDrag);
 
 </script>
 
