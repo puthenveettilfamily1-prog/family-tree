@@ -334,6 +334,7 @@ const dobData={
 };
 
 const weddingData={
+"JOMAL & ABIYA":"11th July 2026",
 "SUNNY & JOLLY":"26th November 1994",
 "NITHIL & NIMMY":"21st April 2018",
 "GEORGE & HONEY":"28th April 1980",
@@ -345,8 +346,8 @@ const weddingData={
 };
 
 /* House name of the spouse who married into the family.
-   Only that person has an entry here, so the card can show the
-   right house regardless of which side of the "&" they appear on. */
+   Always write that person second, after the "&", in familyData.
+   Only the second person's house name is shown on the card. */
 const familyNameData={
 "JOLLY":"Poonkudiyil | പൂങ്കുടിയിൽ",
 "ABIYA":"Muriyamvelil | മുരിയംവേലിൽ",
@@ -466,8 +467,9 @@ children:[
 
 /* ---------- PHOTOS ---------- */
 
+/* The name here must match the full card name in familyData. */
 const defaultPhotos={
-"JOMAL":"https://www.dropbox.com/scl/fi/6lhxeuazi96ywzp6wt3db/IMG_20251114_210808.jpg?rlkey=2k60l9lpdp2epkiihf68deab8&raw=1"
+"JOMAL & ABIYA":"https://www.dropbox.com/scl/fi/6lhxeuazi96ywzp6wt3db/IMG_20251114_210808.jpg?rlkey=2k60l9lpdp2epkiihf68deab8&raw=1"
 };
 
 /* Shrinks the picture to 320px before storing it. Full-size phone
@@ -565,9 +567,10 @@ function buildTree(node,parent,generation){
 
         const people=upper.split("&").map(p=>p.trim());
 
-        people.forEach(person=>{
-            addLine(person+" - House Name", familyNameData[person]);
-        });
+        /* Second person only, so two people who share a name
+           (such as the two Joses) don't get each other's house. */
+        const spouse=people[1];
+        addLine(spouse+" - House Name", familyNameData[spouse]);
 
         const dobText=people
             .filter(person=>dobData[person])
